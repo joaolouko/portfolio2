@@ -28,6 +28,7 @@ import projetoImperio from "../img/projetos/imperio.png";
 import projetoPortfolio from "../img/projetos/portfolio.png";
 import projetoPortfoliov1 from "../img/projetos/portfoliov1.png";
 import projetoRogerio from "../img/projetos/rogerio.png";
+import projetoEliane from "../img/projetos/eliane.png";
 
 
 
@@ -48,6 +49,15 @@ export default function Main() {
       name: "Império do xis",
       web: "https://imperio-xis.vercel.app/",
       image: projetoImperio,
+      technologies: [
+        { icon: <FaReact size={24} />, name: "React" },
+        { icon: <SiTailwindcss size={24} />, name: "TailwindCSS" },
+      ]
+    },
+    {
+      name: "Eli Bergonsi Nails",
+      web: "https://www.elibergonsinails.com.br/",
+      image: projetoEliane,
       technologies: [
         { icon: <FaReact size={24} />, name: "React" },
         { icon: <SiTailwindcss size={24} />, name: "TailwindCSS" },
