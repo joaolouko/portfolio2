@@ -3,7 +3,11 @@
     "about": "About",
     "skills": "Skills",
     "projects": "Projects",
-    "contact": "Contact"
+    "contact": "Contact",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "skipToContent": "Skip to content"
   },
   "main": {
     "role1": "Software Engineer",
@@ -17,7 +21,45 @@
     "contactTitle": "Contact",
     "contactText": "Feel free to reach out to me via email or connect on LinkedIn."
   },
+  "hero": {
+    "status": "CONNECTION ESTABLISHED",
+    "prompt": "whoami",
+    "ctaProjects": "View projects",
+    "ctaContact": "Get in touch",
+    "location": "Torres, Brazil",
+    "photoAlt": "Profile photo of João Pires",
+    "scroll": "scroll down"
+  },
+  "about": {
+    "fileName": "about.txt",
+    "stackLabel": "main stack",
+    "locationLabel": "location"
+  },
+  "skills": {
+    "command": "ls ~/stack",
+    "groups": {
+      "mobile": "Mobile",
+      "backend": "Back-end",
+      "frontend": "Front-end",
+      "data": "Databases",
+      "tools": "Tools"
+    }
+  },
+  "projects": {
+    "command": "ls ./projects",
+    "visit": "Visit site",
+    "code": "Code",
+    "previewAlt": "Preview of the {{name}} project",
+    "opensInNewTab": "(opens in a new tab)"
+  },
+  "contact": {
+    "command": "contact --list",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
   "footer": {
-    "copyright": "João Pires Dev. All rights reserved."
+    "copyright": "João Pires Dev. All rights reserved.",
+    "backToTop": "Back to top",
+    "builtWith": "Built with React, TypeScript and Vite"
   }
 }

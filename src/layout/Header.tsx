@@ -1,143 +1,265 @@
-import { useLanguage } from "../hooks/useLanguage";
-import { motion, AnimatePresence } from 'framer-motion';
-import '../styles/variables.scss';
-import { useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useLanguage } from '../hooks/useLanguage';
 
-export default function Header() {
+const NAV_ITEMS = [
+  { key: 'about', id: 'about', index: '01' },
+  { key: 'skills', id: 'skills', index: '02' },
+  { key: 'projects', id: 'projects', index: '03' },
+  { key: 'contact', id: 'contact', index: '04' },
+] as const;
+
+type SectionId = (typeof NAV_ITEMS)[number]['id'];
+
+const LANGS = [
+  { code: 'pt', label: 'PT' },
+  { code: 'en', label: 'EN' },
+] as const;
+
+function LanguageSwitch() {
   const { switchLanguage, t, currentLanguage } = useLanguage();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.header
-        key={currentLanguage}
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -10 }}
-        transition={{ duration: 0.3 }}
-        className="sticky top-0 bg-gradient-to-r from-slate-900/95 via-purple-900/95 to-slate-900/95 backdrop-blur-lg z-50 shadow-lg shadow-purple-500/10 border-b border-white/10"
+    <div role="group" aria-label={t('header.language')} className="flex items-center gap-2 font-mono text-xs">
+      {LANGS.map((lang, i) => {
+        const active = currentLanguage.startsWith(lang.code);
+        return (
+          <Fragment key={lang.code}>
+            {i > 0 && (
+              <span aria-hidden="true" className="text-dim">
+                /
+              </span>
+            )}
+            <button
+              type="button"
+              aria-pressed={active}
+              onClick={() => switchLanguage(lang.code)}
+              className={`relative px-1 py-1 transition-colors ${active ? 'text-ink' : 'text-dim hover:text-ink'}`}
+            >
+              {lang.label}
+              {active && <span aria-hidden="true" className="absolute inset-x-0 -bottom-0.5 h-px bg-cyan" />}
+            </button>
+          </Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+export default function Header() {
+  const { t } = useLanguage();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const [activeId, setActiveId] = useState<SectionId | null>(null);
+
+  // Fundo do header ao rolar
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Seção ativa na navegação
+  useEffect(() => {
+    const sections = NAV_ITEMS.map(({ id }) => document.getElementById(id)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = entry.target.id as SectionId;
+          setActiveId((prev) => (entry.isIntersecting ? id : prev === id ? null : prev));
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  // Menu mobile: Escape, trava de scroll do body e fechamento ao voltar para desktop
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    // Conteúdo por trás do overlay fica inerte (fora do Tab e do leitor de tela)
+    const background = [document.getElementById('content'), document.querySelector('footer')];
+    background.forEach((el) => el?.setAttribute('inert', ''));
+    const focusFrame = requestAnimationFrame(() => {
+      document.querySelector<HTMLAnchorElement>('#mobile-menu a')?.focus();
+    });
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    const desktopQuery = window.matchMedia('(min-width: 768px)');
+    const onBreakpoint = (e: MediaQueryListEvent) => {
+      if (e.matches) setMenuOpen(false);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    desktopQuery.addEventListener('change', onBreakpoint);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      cancelAnimationFrame(focusFrame);
+      background.forEach((el) => el?.removeAttribute('inert'));
+      window.removeEventListener('keydown', onKeyDown);
+      desktopQuery.removeEventListener('change', onBreakpoint);
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <>
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:bg-ink focus:px-3 focus:py-2 focus:font-mono focus:text-xs focus:text-bg"
       >
-        <nav className="container mx-auto flex flex-wrap justify-between items-center px-4 sm:px-6 py-4">
-          {/* Logo with Gradient */}
-          <motion.h1 
-            className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent cursor-default"
-            whileHover={{ scale: 1.05 }}
-            transition={{ type: "spring", stiffness: 300 }}
-          >
-            João Pires Dev
-          </motion.h1>
+        {t('header.skipToContent')}
+      </a>
 
-          {/* Desktop Navigation */}
-          <ul className="hidden md:flex space-x-8 text-sm font-medium">
-            {[
-              { key: 'about', href: '#about' },
-              { key: 'skills', href: '#skills' },
-              { key: 'projects', href: '#projects' },
-              { key: 'contact', href: '#contact' }
-            ].map(({ key, href }) => (
-              <motion.li 
-                key={key}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <a 
-                  href={href} 
-                  className="relative text-gray-300 hover:text-white transition-colors group"
-                >
-                  {t(`header.${key}`)}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-500 to-pink-500 group-hover:w-full transition-all duration-300"></span>
-                </a>
-              </motion.li>
-            ))}
-          </ul>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 h-16 border-b transition-colors duration-300 ${
+          scrolled ? 'border-line bg-black/80 backdrop-blur-md' : 'border-transparent'
+        }`}
+      >
+        <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-5 sm:px-8">
+          <a href="#top" className="chroma-hover font-mono text-sm text-ink">
+            <span className="text-cyan">jp</span>
+            <span className="text-dim">@</span>dev
+            <span className="text-dim">:~$</span>
+            <span aria-hidden="true" className="ml-1 animate-caret text-cyan">
+              ▍
+            </span>
+          </a>
 
-          {/* Language Switcher */}
-          <div className="flex items-center gap-2 mt-4 md:mt-0">
-            <div className="flex bg-white/10 backdrop-blur-sm rounded-lg p-1 border border-white/20">
-              <button
-                className={`px-4 py-2 rounded-md font-semibold transition-all duration-300 ${
-                  currentLanguage === 'en'
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg'
-                    : 'text-gray-400 hover:text-white'
-                }`}
-                onClick={() => switchLanguage('en')}
-              >
-                EN
-              </button>
-              <button
-                className={`px-4 py-2 rounded-md font-semibold transition-all duration-300 ${
-                  currentLanguage === 'pt'
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg'
-                    : 'text-gray-400 hover:text-white'
-                }`}
-                onClick={() => switchLanguage('pt')}
-              >
-                PT
-              </button>
+          <div className="flex items-center gap-6">
+            <nav className="hidden md:block">
+              <ul className="flex items-center gap-8">
+                {NAV_ITEMS.map(({ key, id, index }) => {
+                  const isActive = activeId === id;
+                  const bracketVisibility = isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100';
+                  return (
+                    <li key={key}>
+                      <a
+                        href={`#${id}`}
+                        aria-current={isActive ? 'true' : undefined}
+                        className={`group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest transition-colors hover:text-ink ${
+                          isActive ? 'text-ink' : 'text-muted'
+                        }`}
+                      >
+                        <span className="text-red">{index}</span>
+                        <span className="relative">
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -left-3 text-cyan transition-opacity ${bracketVisibility}`}
+                          >
+                            [
+                          </span>
+                          {t(`header.${key}`)}
+                          <span
+                            aria-hidden="true"
+                            className={`absolute -right-3 text-cyan transition-opacity ${bracketVisibility}`}
+                          >
+                            ]
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="hidden md:block">
+              <LanguageSwitch />
             </div>
 
-            {/* Mobile Menu Button */}
             <button
-              className="md:hidden ml-2 p-2 text-white hover:bg-white/10 rounded-lg transition-colors"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle menu"
+              ref={toggleRef}
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? t('header.closeMenu') : t('header.openMenu')}
+              onClick={() => setMenuOpen((open) => !open)}
+              className="flex h-10 w-10 items-center justify-center md:hidden"
             >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                {mobileMenuOpen ? (
-                  <path d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
+              <span className="relative block h-3 w-6">
+                <span
+                  className={`absolute left-0 top-0 h-px w-6 bg-ink transition-transform duration-300 ${
+                    menuOpen ? 'translate-y-[5px] rotate-45' : ''
+                  }`}
+                />
+                <span
+                  className={`absolute left-0 top-[5px] h-px w-6 bg-ink transition-opacity duration-200 ${
+                    menuOpen ? 'opacity-0' : ''
+                  }`}
+                />
+                <span
+                  className={`absolute left-0 top-[10px] h-px w-6 bg-ink transition-transform duration-300 ${
+                    menuOpen ? '-translate-y-[5px] -rotate-45' : ''
+                  }`}
+                />
+              </span>
             </button>
           </div>
-        </nav>
+        </div>
+      </header>
 
-        {/* Mobile Menu */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="md:hidden border-t border-white/10 bg-gradient-to-b from-slate-900/95 to-purple-900/95 backdrop-blur-lg"
-            >
-              <ul className="flex flex-col space-y-2 p-4">
-                {[
-                  { key: 'about', href: '#about' },
-                  { key: 'skills', href: '#skills' },
-                  { key: 'projects', href: '#projects' },
-                  { key: 'contact', href: '#contact' }
-                ].map(({ key, href }) => (
+      {/* Fora do <header>: o backdrop-blur dele quebraria o posicionamento fixed */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            id="mobile-menu"
+            key="mobile-menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-x-0 bottom-0 top-16 z-40 flex flex-col justify-between bg-black/95 px-5 pb-8 pt-10 backdrop-blur md:hidden"
+          >
+            <nav>
+              <ul className="space-y-2">
+                {NAV_ITEMS.map(({ key, id, index }, i) => (
                   <motion.li
                     key={key}
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3 }}
+                    transition={{ delay: 0.05 + i * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <a
-                      href={href}
-                      className="block py-3 px-4 text-gray-300 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-200"
-                      onClick={() => setMobileMenuOpen(false)}
+                      href={`#${id}`}
+                      onClick={closeMenu}
+                      aria-current={activeId === id ? 'true' : undefined}
+                      className={`flex items-baseline gap-4 py-3 font-mono text-2xl transition-colors hover:text-ink ${
+                        activeId === id ? 'text-ink' : 'text-muted'
+                      }`}
                     >
+                      <span className="text-xs text-red">{index}</span>
                       {t(`header.${key}`)}
                     </a>
                   </motion.li>
                 ))}
               </ul>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.header>
-    </AnimatePresence>
+            </nav>
+
+            <div className="border-t border-line pt-6">
+              <LanguageSwitch />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
