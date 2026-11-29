@@ -3,7 +3,11 @@
     "about": "Sobre",
     "skills": "Habilidades",
     "projects": "Projetos",
-    "contact": "Contato"
+    "contact": "Contato",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "language": "Idioma",
+    "skipToContent": "Pular para o conteúdo"
   },
   "main": {
     "role1": "Engenheiro de Software",
@@ -17,7 +21,45 @@
     "contactTitle": "Contato",
     "contactText": "Sinta-se à vontade para me contatar por e-mail ou conectar pelo LinkedIn."
   },
+  "hero": {
+    "status": "CONEXÃO ESTABELECIDA",
+    "prompt": "whoami",
+    "ctaProjects": "Ver projetos",
+    "ctaContact": "Entrar em contato",
+    "location": "Torres, Brasil",
+    "photoAlt": "Foto de perfil de João Pires",
+    "scroll": "role para baixo"
+  },
+  "about": {
+    "fileName": "sobre.txt",
+    "stackLabel": "stack principal",
+    "locationLabel": "local"
+  },
+  "skills": {
+    "command": "ls ~/stack",
+    "groups": {
+      "mobile": "Mobile",
+      "backend": "Back-end",
+      "frontend": "Front-end",
+      "data": "Banco de dados",
+      "tools": "Ferramentas"
+    }
+  },
+  "projects": {
+    "command": "ls ./projetos",
+    "visit": "Ver site",
+    "code": "Código",
+    "previewAlt": "Prévia do projeto {{name}}",
+    "opensInNewTab": "(abre em nova aba)"
+  },
+  "contact": {
+    "command": "contato --listar",
+    "copy": "Copiar",
+    "copied": "Copiado"
+  },
   "footer": {
-    "copyright": "João Pires Dev. Todos os direitos reservados."
+    "copyright": "João Pires Dev. Todos os direitos reservados.",
+    "backToTop": "Voltar ao topo",
+    "builtWith": "Feito com React, TypeScript e Vite"
   }
 }
